@@ -3,7 +3,7 @@ from appium.webdriver.common.appiumby import AppiumBy
 from selenium.webdriver.support.ui import WebDriverWait
 
 from pages.app import App
-from pages.base_page import BasePage, by_accessibility_id, by_id, by_text
+from pages.base_page import BasePage, by_accessibility_id, by_id, by_text, by_web_id
 from pages.home import HomePage
 
 IOS_PASSWORD_FIELD = (AppiumBy.CLASS_NAME, "XCUIElementTypeSecureTextField")
@@ -34,6 +34,29 @@ class WelcomePage(BasePage):
             return choices
         self.driver.terminate_app(opened)  # close the browser so that it cannot cover the next test
         return False
+
+    def open_web_login(self):
+        """Android only. False if this install got the login inside the app."""
+        choices, page = LoginChoicesPage(self.driver), WebLoginPage(self.driver, timeout=30)
+        app = self.driver.capabilities["appPackage"]
+        self.tap_until(self.GET_STARTED, lambda: self.happens(
+            lambda d: choices.shows_now(choices.EMAIL) or d.current_package != app, timeout=4))
+        return False if self.driver.current_package == app else page
+
+
+class WebLoginPage(BasePage):
+    """Android only: the login page of dailymotion.com, which the app opens in Chrome."""
+
+    EMAIL = {"android": by_web_id("username")}
+    PASSWORD = {"android": by_web_id("passwordInput")}
+    CONTINUE = {"android": (AppiumBy.ANDROID_UIAUTOMATOR,
+                            'new UiSelector().className("android.widget.Button").text("Continue")')}
+
+    def submit(self, email, password):
+        self.type(self.EMAIL, email)
+        self.tap(self.CONTINUE)
+        self.type(self.PASSWORD, password)
+        self.tap(self.CONTINUE)
 
 
 class LoginChoicesPage(BasePage):
@@ -149,10 +172,28 @@ def open_login_choices(driver, tries=8):
     raise AssertionError(f"The app offered its web login {tries} times in a row. These tests need the in-app one.")
 
 
-def log_in(choices, email, password):
-    """From the login choices to the home feed, declining optional trackers."""
-    driver = choices.driver
-    choices.continue_with_email().submit_registered(email).submit(password)
+def open_web_login(driver, tries=8):
+    """From the welcome screen to the web login. Clears the app's data while it offers the login inside the app."""
+    app = App(driver)
+    app.ask_for_web_login()
+    for _ in range(tries):
+        page = WelcomePage(driver).open_web_login()
+        if page:
+            return page
+        app.reset(web_login=True)
+        app.open()
+    raise AssertionError(f"The app offered the login inside the app {tries} times in a row, not its web login.")
+
+
+def log_in(driver, email, password):
+    """From the welcome screen to the home feed, declining optional trackers.
+
+    Android uses the web login, because the login inside the app is broken. See specs/login.md.
+    """
+    if App(driver).is_ios:
+        open_login_choices(driver).continue_with_email().submit_registered(email).submit(password)
+    else:
+        open_web_login(driver).submit(email, password)
     home, consent = HomePage(driver), ConsentPage(driver)
     WebDriverWait(driver, 45).until(lambda _: home.shows_now(home.SEARCH) or consent.shows_up_now())
     if consent.shows_up_now():

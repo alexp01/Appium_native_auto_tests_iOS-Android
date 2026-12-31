@@ -9,7 +9,7 @@ from appium.webdriver.appium_service import AppiumService
 import config
 from pages.app import App
 from pages.home import HomePage
-from pages.login import WelcomePage, log_in, open_login_choices
+from pages.login import WelcomePage, log_in
 from tools.report import build_report
 
 Account = namedtuple("Account", "email password")
@@ -69,6 +69,7 @@ def appium_session(server, options):
 @pytest.fixture
 def driver(appium_session):
     """The app freshly started, with its data kept."""
+    App(appium_session).close_browser()
     App(appium_session).restart()
     return appium_session
 
@@ -104,7 +105,7 @@ def home(driver, account):
     """The home feed, logged in. Logs in only if the app is logged out."""
     if is_logged_in(driver):
         return HomePage(driver)
-    return log_in(open_login_choices(driver), *account)
+    return log_in(driver, *account)
 
 
 @pytest.hookimpl(wrapper=True)

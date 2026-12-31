@@ -9,6 +9,11 @@ Checked on: Android alpha 3.50.07, 2026-12-31. iOS alpha 8.49.0 (iPhone 11, iOS 
 - Android shows its own hint the first time full screen opens.
 - On iOS, the video page gives the position only in whole percents. Full screen shows the exact time.
 - On iOS, the tests play the first result of 2 to 5 minutes, where one percent is at most 3 seconds.
+- Android: an ad can play just before a video, or a few seconds after it starts. It hides the seek bar and shows
+  "Ad". Some ads count down from 5 and then offer "Skip Ad". Others cannot be skipped and took 10 to 20 s.
+  The screen can stay black while an ad loads.
+- Ads are not part of these scenarios. On the Android emulator, the tests turn them off with the app's flag
+  `android_ad_sdk_native`. Where that is not possible, they skip ads or wait for them to end.
 
 ## Scenarios
 
@@ -61,6 +66,7 @@ Priority: P2 | Needs account: yes | Status: Automated
 - Then the same video shows at about the same position
 
 ## To confirm
-- No ad was seen before a video. How ads affect these scenarios is unknown.
+- Android: whether ads also show in full screen. None was seen there, so the tests may not recognise one.
+- iOS: no ad was seen before a video. How ads affect these scenarios there is unknown.
 - On Android, the tests use the first result for "music" (about 1 h 24 on 2026-12-31). A stable video owned by the team would be safer: a short or vertical one could break PLAY-03, 04, 05, 06 and 07.
 - Mute and video settings (quality, speed, subtitles) have no scenarios yet.

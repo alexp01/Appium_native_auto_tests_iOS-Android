@@ -60,9 +60,11 @@ A test that cannot fail is worse than no test. Before calling it done:
 - `titleTextView` is on nearly every screen, so it does not identify one.
 - Clearing app data also removes permissions. Grant them again, or the notification prompt covers the app.
 - The app needs a login for everything. Deep links lead to the welcome screen when logged out.
-- It has two logins, chosen by the A/B test `android_weblogin`: inside the app, or in the browser. `App.reset`
-  forces the one inside the app with `config.set_app_flag`. That needs root, so an emulator without the Play
-  Store. Elsewhere, `open_login_choices` closes the browser and clears the data until it gets the right one.
+- It has two logins, chosen by the A/B test `android_weblogin`: inside the app, or in Chrome. The one inside the
+  app is broken since 2026-12-31, so `log_in` uses the web login. `open_login_choices` still opens the one inside
+  the app, for the tests of its screens. Both set the flag with `config.set_app_flag`. That needs root, so an
+  emulator without the Play Store. Elsewhere, they clear the app's data until they get the right one.
+- Elements of a web page have an ID without a package: find them with `by_web_id`.
 - `FF_neon_app_login_form` in the web login's address is not a switch: it is always sent.
 - When a test cannot find an element, check which app is in front before blaming the locator or timing.
 - It ignores some taps made just after a screen or dialog opens, or while a list scrolls. Use `tap_until`
@@ -70,6 +72,10 @@ A test that cannot fail is worse than no test. Before calling it done:
 - Give a field focus before clearing it or sending the keyboard's search action.
 - System elements have IDs that start with `android:id/`. `tools/list_elements.py` shows the full ID.
 - `seekbar` text is the playback position in ms. Seek by dragging: a tap does nothing.
+- The flag `android_ad_sdk_native` turns off ads in videos opened from search, playlists and links. `App.restart`
+  and `App.reset` set it, which needs root like `android_weblogin`. The home feed is not covered.
+- Without the flag, ads can interrupt a video and hide the seek bar. `Playback.finish_ads` skips them or waits. Call it
+  before any new player action: a tap on an ad opens the advertiser's page.
 - Keep `waitForIdleTimeout` at 0. Otherwise each step waits 10 s or more while a video plays.
 - After a start, the home screen takes 2 to 15 s on the emulator, because it can freeze while the first video
   loads. `HomePage` waits up to 40 s for that reason.

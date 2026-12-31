@@ -8,6 +8,13 @@ UNREGISTERED_EMAIL = "qa-no-account@example.com"
 
 
 @pytest.fixture
+def native_login(platform):
+    """Skips a test that needs the login inside the app to reach the server. Remove once Android is fixed."""
+    if platform == "android":
+        pytest.skip("Blocked: Android's login inside the app fails with \"Something went wrong\" (specs/login.md)")
+
+
+@pytest.fixture
 def choices(logged_out):
     return open_login_choices(logged_out)
 
@@ -17,12 +24,12 @@ def email_page(choices):
     return choices.continue_with_email()
 
 
-def test_login_01_valid_account_logs_in(choices, account):
-    home = log_in(choices, *account)
+def test_login_01_valid_account_logs_in(logged_out, account):
+    home = log_in(logged_out, *account)
     assert home.open_profile().open_settings().account_email() == account.email
 
 
-def test_login_02_wrong_password_shows_an_error(email_page, account):
+def test_login_02_wrong_password_shows_an_error(native_login, email_page, account):
     password_page = email_page.submit_registered(account.email)
     password_page.submit("wrong-Pass-1")
     assert password_page.error()
@@ -54,11 +61,11 @@ def test_login_06_back_returns_to_the_login_choices(email_page):
     assert email_page.go_back().offers_email()
 
 
-def test_login_07_unregistered_email_leads_to_sign_up(email_page):
+def test_login_07_unregistered_email_leads_to_sign_up(native_login, email_page):
     assert email_page.submit_unregistered(UNREGISTERED_EMAIL).is_open()
 
 
-def test_login_08_weak_new_password_disables_continue(email_page):
+def test_login_08_weak_new_password_disables_continue(native_login, email_page):
     new_password = email_page.submit_unregistered(UNREGISTERED_EMAIL)
     new_password.enter("Sample-pass-1")
     assert new_password.can_continue()

@@ -91,6 +91,11 @@ def by_id(value):
     return AppiumBy.ID, value
 
 
+def by_web_id(value):
+    """Android only: the ID of an element on a web page. by_id would add the app's package to it."""
+    return AppiumBy.ANDROID_UIAUTOMATOR, f'new UiSelector().resourceId("{value}")'
+
+
 def by_predicate(value):
     """iOS only: finds an element by its attributes. Much faster than XPath."""
     return AppiumBy.IOS_PREDICATE, value
