@@ -7,6 +7,8 @@ Details and status for each feature:
 - [Player controls](player-controls.md)
 - [Profile page](profile.md)
 
+App bugs and the tests that fail because of them: [Bugs](../Bugs/bugs.md)
+
 Launch and home are listed here.
 
 | ID | Scenario | Expected | Status |

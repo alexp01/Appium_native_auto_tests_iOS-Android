@@ -61,7 +61,7 @@ A test that cannot fail is worse than no test. Before calling it done:
 - Clearing app data also removes permissions. Grant them again, or the notification prompt covers the app.
 - The app needs a login for everything. Deep links lead to the welcome screen when logged out.
 - It has two logins, chosen by the A/B test `android_weblogin`: inside the app, or in Chrome. The one inside the
-  app is broken since 2026-12-31, so `log_in` uses the web login. `open_login_choices` still opens the one inside
+  app has a daily limit per IP address, so `log_in` uses the web login. `open_login_choices` still opens the one inside
   the app, for the tests of its screens. Both set the flag with `config.set_app_flag`. That needs root, so an
   emulator without the Play Store. Elsewhere, they clear the app's data until they get the right one.
 - Elements of a web page have an ID without a package: find them with `by_web_id`.
