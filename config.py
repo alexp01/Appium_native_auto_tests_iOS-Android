@@ -9,6 +9,9 @@ from appium.options.ios import XCUITestOptions
 
 ANDROID_HOME = os.getenv("ANDROID_HOME", str(Path.home() / "Library/Android/sdk"))
 ANDROID_PACKAGE = os.getenv("ANDROID_PACKAGE", "com.dailymotion.internal_alpha")
+IOS_BUNDLE_ID = os.getenv("IOS_BUNDLE_ID", "com.dailymotion.dailymotion-alpha")
+# iOS lets launch arguments override an app's settings: English texts, and the login inside the app.
+IOS_LAUNCH_ARGUMENTS = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ab_2504_web_login", "0"]
 
 
 class SetupError(Exception):
@@ -95,15 +98,22 @@ def ios_options():
     options = XCUITestOptions()
     options.new_command_timeout = 120
     options.set_capability("appium:forceAppLaunch", True)
-    options.device_name = os.getenv("IOS_DEVICE", "iPhone 17")
     if os.getenv("IOS_UDID"):
         options.udid = os.environ["IOS_UDID"]
+    else:
+        options.device_name = os.getenv("IOS_DEVICE", "iPhone 17")
+    team = os.getenv("IOS_TEAM_ID")
+    if team:
+        # A real iPhone only runs Appium's helper app if it is signed by an Apple developer team.
+        # tools/install_ios_helper.sh puts it on the phone. Using that copy also stops Appium from
+        # removing it, which would make the iPhone forget that the team is trusted.
+        options.set_capability("appium:usePreinstalledWDA", True)
+        options.set_capability("appium:updatedWDABundleId", f"wda.{team.lower()}.runner")
     app = _build_path("IOS_APP")
-    bundle_id = os.getenv("IOS_BUNDLE_ID")
     if app:
         options.app = app
-    elif bundle_id:
-        options.bundle_id = bundle_id
     else:
-        raise SetupError("Set IOS_APP to a simulator build, or IOS_BUNDLE_ID to an installed app.")
+        options.bundle_id = IOS_BUNDLE_ID
+        options.no_reset = True
+    options.process_arguments = {"args": IOS_LAUNCH_ARGUMENTS}
     return options

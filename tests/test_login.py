@@ -36,7 +36,9 @@ def test_login_03_log_out(home):
     assert WelcomePage(home.driver).is_open()
 
 
-def test_login_04_get_started_shows_the_login_choices(choices):
+def test_login_04_get_started_shows_the_login_choices(choices, platform):
+    if platform == "ios":
+        assert choices.offers_apple()
     assert choices.offers_google()
     assert choices.offers_email()
 

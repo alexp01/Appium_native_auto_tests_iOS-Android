@@ -81,10 +81,11 @@ def is_logged_in(driver):
 
 @pytest.fixture
 def logged_out(driver, platform):
-    """The welcome screen, logged out. Clears the app's data if someone is logged in."""
-    if platform == "ios":
-        pytest.skip("No iOS build yet")
+    """The welcome screen, logged out. Clears the app's data if someone is logged in, or logs out on iOS."""
     if is_logged_in(driver):
+        if platform == "ios":
+            HomePage(driver).open_profile().open_settings().log_out()
+            return driver
         App(driver).reset()
         App(driver).open()
     return driver

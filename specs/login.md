@@ -1,6 +1,6 @@
 # Login
 
-Checked on: Android alpha 3.50.07, 2026-12-31. iOS: not checked.
+Checked on: Android alpha 3.50.07, 2026-12-31. iOS alpha 8.49.0 (iPhone 11, iOS 27.0.1), 2026-12-31.
 
 ## Behaviour seen
 - The app cannot be used without an account. There is no skip button.
@@ -15,6 +15,9 @@ Checked on: Android alpha 3.50.07, 2026-12-31. iOS: not checked.
 - Settings, opened from the profile, shows the account's email and Log out.
 - "Get started" ignored the first quick tap in 8 of 9 tries. "Continue with email" sometimes does too.
 - Home, search, profile and video links open the welcome screen when logged out.
+- iOS also offers "Continue with Apple", and says "Sign out" where Android says "Log out".
+- iOS has the same kind of A/B test, `ab_2504_web_login`. The tests ask for the login inside the app there too.
+- iOS did not show the data privacy screen after login on a phone that had an older alpha installed.
 
 ## Scenarios
 
@@ -40,7 +43,7 @@ Priority: P1 | Needs account: yes | Status: Automated
 Priority: P1 | Needs account: no | Status: Automated
 - Given the user is logged out and on the welcome screen
 - When they choose to get started
-- Then they can continue with Google or with email
+- Then they can continue with Google or with email, and on iOS also with Apple
 
 ### LOGIN-05: Email with an invalid format
 Priority: P2 | Needs account: no | Status: Automated
@@ -79,6 +82,8 @@ Priority: P1 | Needs account: yes | Status: Automated
 - Then they are still logged in
 
 ## To confirm
+- Whether the data privacy screen shows on an iPhone that never had the app. If so, the iOS login needs a step for it.
+- Whether asking for the login inside the app works on iOS when the A/B test picks the web login. Only the login inside the app was seen.
 - The web login has no scenarios. Ask the team which version users will keep.
 - Whether ignoring a tap just after a screen opens is a bug: a fast user could notice it.
 - Whether a link opened while logged out continues to its content after login.

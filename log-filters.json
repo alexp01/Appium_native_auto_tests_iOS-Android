@@ -1,4 +1,5 @@
 [
   {"pattern": "\"text\":\"(?:[^\"\\\\]|\\\\.)*\"", "replacer": "\"text\":\"***\""},
-  {"pattern": "\"value\":\\[[^\\]]*\\]", "replacer": "\"value\":[\"***\"]"}
+  {"pattern": "\"value\":\\[[^\\]]*\\]", "replacer": "\"value\":[\"***\"]"},
+  {"pattern": "Added 'text' property \".*\" to", "replacer": "Added 'text' property \"***\" to"}
 ]

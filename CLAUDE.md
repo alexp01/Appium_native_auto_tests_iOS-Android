@@ -17,13 +17,20 @@ Setup and run commands: `README.md`. Scenarios and their status: `specs/scenario
   force the one inside the app (`config.set_app_flag`). This needs an emulator without the Play Store.
 - The login tests clear the app's data, which logs out the device.
 - Jenkins: `Jenkinsfile` calls `ci/run_android.sh`. The script was tested on a Mac, but never in Jenkins yet.
-- iOS has never run. Missing: an iPhone simulator, Appium's `xcuitest` driver, a simulator build.
+- iOS: all 33 tests pass on a connected iPhone 11 (iOS 27.0.1) against the alpha 8.49.0
+  (`com.dailymotion.dailymotion-alpha`, `Apps/dailymotion.ipa`). The build is for real iPhones, not simulators.
+  Setup is in `README.md`. Appium's `xcuitest` driver is 9.10.5: newer ones need a newer Appium.
+- With a free Apple account, Appium's helper app on the iPhone expires after 7 days. Run
+  `tools/install_ios_helper.sh` again.
+- The production app on that iPhone (`com.dailymotion.dailymotion`) is someone's own: leave it alone.
+- Android and iOS runs at the same time need separate copies of the project and different `APPIUM_PORT`s, and
+  Android then takes about 40% longer.
 
 ## Next steps
 
 1. Automate HOME-01 and HOME-02, and settle "To confirm" in the specs.
 2. Get a stable test video from the team for the player tests.
-3. Then iOS, when there is a build.
+3. Add iOS to Jenkins. It needs a Mac with a connected iPhone, or a simulator build from the iOS team.
 
 ## Rules
 

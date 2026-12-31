@@ -1,12 +1,15 @@
 # Search
 
-Checked on: Android alpha 3.50.07, 2026-12-31. iOS: not checked.
+Checked on: Android alpha 3.50.07, 2026-12-31. iOS alpha 8.49.0 (iPhone 11, iOS 27.0.1), 2026-12-31.
 
 ## Behaviour seen
 - Search opens from the icon at the top of the home feed, and shows suggested videos before a search.
 - Results are split into Videos, Profiles, Hashtags and Playlists. Videos opens first, with the number of results.
 - A search with no match says "We couldn't find anything for <term>".
 - The video page shows age, title and description on one line.
+- iOS also has a Live tab, and does not show the number of results.
+- On iOS, tapping the search field opens a second screen with suggestions and a Cancel button.
+- On iOS, the video page cuts long titles off with "...". The test compares the part that shows.
 
 ## Scenarios
 

@@ -7,7 +7,8 @@ Shared by the `mobile-test-create` and `mobile-test-update` skills.
 ```python
 # pages/email.py
 class EmailPage(BasePage):
-    FIELD = {"android": by_id("emailAddressTextInputLayout")}   # add "ios" when there is a build
+    FIELD = {"android": by_id("emailAddressTextInputLayout"),
+             "ios": (AppiumBy.CLASS_NAME, "XCUIElementTypeTextField")}
 
     def enter(self, email):
         self.type(self.FIELD, email)
@@ -70,12 +71,27 @@ A test that cannot fail is worse than no test. Before calling it done:
 - System elements have IDs that start with `android:id/`. `tools/list_elements.py` shows the full ID.
 - `seekbar` text is the playback position in ms. Seek by dragging: a tap does nothing.
 - Keep `waitForIdleTimeout` at 0. Otherwise each step waits 10 s or more while a video plays.
-- One emulator runs one test at a time. Parallel runs need one device per worker.
+- After a start, the home screen takes 2 to 15 s on the emulator, because it can freeze while the first video
+  loads. `HomePage` waits up to 40 s for that reason.
+- One device runs one test at a time. Parallel runs need one device per worker.
+
+On iOS:
+- Look at the screen with Appium's page source: `tools/list_elements.py` is for Android only.
+- The accessibility ID is an element's `name`, which often differs from its text. Use `by_predicate` for text.
+- A field and its title can share a name ("Name"). Add the element type to the predicate.
+- An empty field reports its hint as its value. Read fields with `BasePage.value`.
+- Tapping the search field opens a second screen, so find the field again before typing.
+- The video page gives the position in whole percents. Use a short video (`video_to_play`).
+- A real iPhone cannot clear an app's data. The tests sign out instead.
+- `config.IOS_LAUNCH_ARGUMENTS` sets English and asks for the login inside the app. Open the app with `App.open`,
+  because `activate_app` leaves them out.
+- Keep `usePreinstalledWDA`. Otherwise Appium can remove its helper app, and the iPhone forgets that it is trusted.
 
 ## Run
 
 ```bash
-.venv/bin/pytest                            # everything
+.venv/bin/pytest                            # everything, on Android
+.venv/bin/pytest --platform ios             # on an iPhone, see README.md
 .venv/bin/pytest tests/test_login.py -k 07  # one scenario
 ```
 

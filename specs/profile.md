@@ -1,11 +1,12 @@
 # Profile page
 
-Checked on: Android alpha 3.50.07, 2026-12-31. iOS: not checked.
+Checked on: Android alpha 3.50.07, 2026-12-31. iOS alpha 8.49.0 (iPhone 11, iOS 27.0.1), 2026-12-31.
 
 ## Behaviour seen
 - Your own profile shows the name, member and follower counts, Edit, Share, and tabs for activity, chats, videos, private and about.
 - Settings opens from the menu at the top right.
 - Leaving a changed profile asks to save, discard or keep editing.
+- iOS works the same way. Its menu holds Settings and Analytics.
 
 ## Scenarios
 

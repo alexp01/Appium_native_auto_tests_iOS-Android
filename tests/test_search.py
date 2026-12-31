@@ -10,7 +10,12 @@ def search(home):
 
 
 def starts_with(shown, title):
-    return " ".join(shown.split()).startswith(" ".join(title.split()))
+    """Whether the video page shows this title. It may add the description, or cut the line off with "..."."""
+    shown, title = " ".join(shown.split()), " ".join(title.split())
+    if shown.endswith("..."):
+        shown = shown[:-3].strip()
+        return len(shown) > 10 and (title.startswith(shown) or shown.startswith(title))
+    return shown.startswith(title)
 
 
 def test_search_01_common_term_shows_videos(search):

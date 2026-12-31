@@ -45,8 +45,9 @@ The tests use the app installed on the device. APKs are not in Git: put yours in
 | `ANDROID_APP` | Mobile APK to install |
 | `ANDROID_PACKAGE` | Installed app to test (default `com.dailymotion.internal_alpha`) |
 | `ANDROID_UDID` | Which device, when several are connected |
-| `IOS_APP` / `IOS_BUNDLE_ID` | Simulator build, or installed app |
-| `IOS_DEVICE` / `IOS_UDID` | Which iPhone (default `iPhone 17`) |
+| `IOS_APP` / `IOS_BUNDLE_ID` | Build to install, or installed app (default `com.dailymotion.dailymotion-alpha`) |
+| `IOS_UDID` / `IOS_TEAM_ID` | Which iPhone, and the Apple team that signs Appium's helper app |
+| `IOS_DEVICE` | Which simulator, without `IOS_UDID` (default `iPhone 17`) |
 | `APPIUM_URL` | Use a running Appium server instead of starting one |
 
 ## Results
@@ -91,8 +92,35 @@ because Jenkins blocks scripts in pages it shows itself.
 
 ## iOS
 
-Not run yet. It needs an iPhone simulator, a simulator build of the app and
-`appium driver install xcuitest`. Then run `.venv/bin/pytest --platform ios`.
+The tests run on a connected iPhone, against the alpha app `com.dailymotion.dailymotion-alpha`. They need a Mac with
+Xcode and its iOS component (`xcodebuild -downloadPlatform iOS`, 8.5 GB).
+
+**Set up once**
+
+1. Install the driver: `appium driver install xcuitest@9.10.5` (newer ones need a newer Appium).
+2. On the iPhone, turn on Settings > Privacy & Security > Developer Mode. Set Auto-Lock to Never.
+3. In Xcode > Settings > Accounts, add your Apple account and create an Apple Development certificate.
+4. Set the iPhone and team, then install the app and Appium's helper app:
+
+   ```bash
+   export IOS_UDID=<iPhone>        # xcrun xctrace list devices
+   export IOS_TEAM_ID=<team>       # the 10 characters of your team in Apple's developer account
+   xcrun devicectl device install app --device "$IOS_UDID" Apps/dailymotion.ipa
+   tools/install_ios_helper.sh
+   ```
+
+5. On the iPhone, trust your account in Settings > General > VPN & Device Management.
+
+With a free Apple account the helper app stops working after 7 days. Run `tools/install_ios_helper.sh` again, and
+trust the account again if the iPhone asks.
+
+**Run**, with `IOS_UDID`, `IOS_TEAM_ID` and the test account set:
+
+```bash
+.venv/bin/pytest --platform ios
+```
+
+Do not touch the iPhone during a run.
 
 ## Add a screen
 

@@ -9,13 +9,13 @@ Opened = namedtuple("Opened", "player seconds")
 
 @pytest.fixture
 def video(home):
-    """The first video found for "music", already playing."""
+    """A video found for "music", already playing."""
     search = home.open_search()
     search.search("music")
-    seconds = search.first_video().seconds
-    player = search.open_first_video()
+    found = search.video_to_play()
+    player = search.open_video(found)
     assert player.advances(), "The video did not start"
-    return Opened(player, seconds)
+    return Opened(player, found.seconds)
 
 
 def test_play_01_video_plays(video):
@@ -25,7 +25,7 @@ def test_play_01_video_plays(video):
 def test_play_02_pause_stops_playback(video):
     video.player.pause()
     before = video.player.position()
-    time.sleep(3)  # long enough for the position to move if it were still playing
+    time.sleep(3 + video.player.precision())  # long enough for the position to move if it were still playing
     assert video.player.position() == before
 
 

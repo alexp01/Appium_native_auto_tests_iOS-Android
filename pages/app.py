@@ -11,6 +11,7 @@ class App:
     def __init__(self, driver):
         self.driver = driver
         caps = driver.capabilities
+        self.is_ios = caps["platformName"].lower() == "ios"
         self.id = caps.get("appPackage") or caps.get("bundleId") or caps.get("CFBundleIdentifier")
 
     def state(self):
@@ -20,20 +21,24 @@ class App:
         WebDriverWait(self.driver, timeout).until(lambda _: self.state() == RUNNING_IN_FOREGROUND)
 
     def restart(self):
-        self.driver.terminate_app(self.id)
-        self.driver.activate_app(self.id)
+        self.close()
+        self.open()
 
     def close(self):
         self.driver.terminate_app(self.id)
 
     def open(self):
-        self.driver.activate_app(self.id)
+        if self.is_ios:
+            self.driver.execute_script("mobile: launchApp",
+                                       {"bundleId": self.id, "arguments": config.IOS_LAUNCH_ARGUMENTS})
+        else:
+            self.driver.activate_app(self.id)
 
     def open_link(self, url):
-        self.driver.execute_script("mobile: deepLink", {"url": url, "package": self.id})
+        self.driver.execute_script("mobile: deepLink", {"url": url, "bundleId" if self.is_ios else "package": self.id})
 
     def reset(self):
-        """Back to a fresh install: closed, logged out, with permissions granted.
+        """Android only: a real iPhone cannot clear an app's data. Back to a fresh install: closed, logged out, with permissions granted.
 
         Also asks for the login inside the app: otherwise the app may pick its web login.
         """
