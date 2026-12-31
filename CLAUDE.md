@@ -7,18 +7,18 @@ Setup and run commands: `README.md`. Scenarios and their status: `specs/scenario
 
 - **Android:** 30 of 33 tests pass and 3 are skipped, on the Pixel 3a API 34 emulator with the alpha 3.50.07
   (`com.dailymotion.internal_alpha`, APK in `Apps/`, ignored by Git).
-- **Android's login inside the app is blocked** since about 14:04: "Something went wrong" after the email. The cause is
-  a daily limit per IP address, so another Wi-Fi avoids it (from the user, not tried in the tests yet).
-  LOGIN-02, 07 and 08 are skipped for now.
-- **iOS:** all 33 tests passed on a connected iPhone 11 (iOS 27.0.1) with the alpha 8.49.0
-  (`com.dailymotion.dailymotion-alpha`, `Apps/dailymotion.ipa`), but before the login and player changes below.
-  They must pass again before a merge. The build is for real iPhones, not simulators.
-- The login, ads and docs changes are not committed yet.
+- **Android's login inside the app** shows "Something went wrong" after the email. The cause is a daily limit per IP
+  address, and another Wi-Fi should avoid it (from the user, not tried yet). LOGIN-02, 07 and 08 are skipped.
+- **iOS:** 31 of 33 tests pass on a connected iPhone 11 (iOS 27.0.1) with the alpha 8.49.0
+  (`com.dailymotion.dailymotion-alpha`, `Apps/dailymotion.ipa`, for real iPhones only). LOGIN-07 and 08 fail because of
+  BUG-01 in `Bugs/bugs.md`: an unregistered email leads to sign-in, not sign-up.
 - Not automated: PROFILE-05, HOME-01 and HOME-02.
 - Jenkins: `Jenkinsfile` calls `ci/run_android.sh`. The script was tested on a Mac, but never in Jenkins yet.
 
 ## Decisions
 
+- App bugs go in `Bugs/bugs.md`, with the device type and links to the failing tests. Those tests stay failing: do not
+  skip or loosen them.
 - Android logs in through the web page in Chrome (flag `android_weblogin` on). iOS uses the login inside the app.
 - Android turns video ads off (flag `android_ad_sdk_native` off). `Playback.finish_ads` stays as a backup, because
   phones cannot set flags. iOS has no ad handling: no ad was seen there.
@@ -40,8 +40,9 @@ Setup and run commands: `README.md`. Scenarios and their status: `specs/scenario
 
 ## Next steps
 
-1. Get all iOS tests passing with the login and player changes, then commit on a new branch.
-2. Run LOGIN-02, 07 and 08 on Android from another Wi-Fi. If they pass, remove the `native_login` fixture.
+1. On another Wi-Fi, run LOGIN-07 and 08 on iOS (the IP limit may also cause BUG-01), and LOGIN-02, 07 and 08 on
+   Android. If the Android ones pass, remove the `native_login` fixture.
+2. Report BUG-01 to the mobile team, and ask them to exempt the test network from the login limit.
 3. Ask for an ad-free subscription for the test account: it should stop ads on phones too.
 4. Automate HOME-01 and HOME-02, and settle "To confirm" in the specs.
 5. Get a stable test video from the team for the player tests.
