@@ -2,24 +2,23 @@
 import pytest
 
 from pages.app import App
-from pages.login import WelcomePage, log_in
+from pages.login import WelcomePage, log_in, open_login_choices
 
 UNREGISTERED_EMAIL = "qa-no-account@example.com"
 
 
 @pytest.fixture
-def welcome(logged_out):
-    App(logged_out).open()
-    return WelcomePage(logged_out)
+def choices(logged_out):
+    return open_login_choices(logged_out)
 
 
 @pytest.fixture
-def email_page(welcome):
-    return welcome.get_started().continue_with_email()
+def email_page(choices):
+    return choices.continue_with_email()
 
 
-def test_login_01_valid_account_logs_in(welcome, account):
-    home = log_in(welcome.driver, *account)
+def test_login_01_valid_account_logs_in(choices, account):
+    home = log_in(choices, *account)
     assert home.open_profile().open_settings().account_email() == account.email
 
 
@@ -37,8 +36,7 @@ def test_login_03_log_out(home):
     assert WelcomePage(home.driver).is_open()
 
 
-def test_login_04_get_started_shows_the_login_choices(welcome):
-    choices = welcome.get_started()
+def test_login_04_get_started_shows_the_login_choices(choices):
     assert choices.offers_google()
     assert choices.offers_email()
 
@@ -72,6 +70,7 @@ def test_login_08_weak_new_password_disables_continue(email_page):
     "https://www.dailymotion.com/video/x5e9eog",
 ], ids=["search", "profile", "video"])
 def test_login_09_link_opens_welcome_when_logged_out(logged_out, link):
+    App(logged_out).close()
     App(logged_out).open_link(link)
     assert WelcomePage(logged_out).is_open()
 

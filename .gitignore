@@ -9,3 +9,6 @@ screens/
 *.apk
 *.ipa
 *.app
+results.xml
+emulator.log
+build-apk/

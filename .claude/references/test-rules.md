@@ -1,30 +1,6 @@
----
-name: mobile-test
-description: Create, update, fix or run the Appium + pytest tests for the Dailymotion mobile apps (tests/ and pages/). Use it whenever someone asks to automate a scenario, add a page object or locator, fix a failing or flaky mobile test, adapt tests to a new APK, or run the suite on an emulator, even if Appium is not mentioned.
----
+# Rules for tests
 
-# Mobile tests
-
-Each test automates one scenario from `specs/`. No scenario yet? Write it first with `mobile-spec`.
-
-## Create
-
-1. Read the scenario. Skip it if it is `Blocked`.
-2. Open the screen on the device and collect locators with `.venv/bin/python tools/list_elements.py`.
-   Never guess one: a wrong locator looks exactly like an app bug.
-3. Add or extend the page class in `pages/`, then the test in `tests/test_<feature>.py`.
-4. Run it, then prove it can fail (see "Trust").
-5. Set the scenario to `Automated`.
-
-## Update or fix
-
-1. Read the failure first: the screenshot and page source in `allure-results/`, then `appium.log`.
-2. Decide which it is:
-   - **App bug:** report it and leave the test failing. Do not loosen the assertion.
-   - **Intended change:** update the spec, then the page class, then the test.
-   - **Locator changed:** edit only `pages/`.
-   - **Timing:** wait for the right condition. Do not add a sleep or a retry.
-3. Run the whole file again, twice if the test was flaky.
+Shared by the `mobile-test-create` and `mobile-test-update` skills.
 
 ## Structure
 
@@ -53,7 +29,7 @@ def test_login_07_unregistered_email_leads_to_sign_up(logged_out):
   mixing it with explicit waits makes timeouts unpredictable. A sleep is only right when elapsed time is
   itself what is tested, such as "still running after 5 s".
 - **Independent tests.** Each sets its own start state through a fixture (`driver`: app
-  restarted, `logged_out`: app data cleared, `home`: logged in) and passes alone and in any order. The Appium session is shared to save time.
+  restarted, `logged_out`: at the welcome screen, `home`: logged in) and passes alone and in any order. The Appium session is shared to save time.
 - **Credentials** come from `DM_TEST_EMAIL` and `DM_TEST_PASSWORD`. Skip with a clear reason if they are
   missing. Never print them. `log-filters.json` masks typed
   text in `appium.log`, and short tracebacks keep it out of reports: keep both.
@@ -83,6 +59,11 @@ A test that cannot fail is worse than no test. Before calling it done:
 - `titleTextView` is on nearly every screen, so it does not identify one.
 - Clearing app data also removes permissions. Grant them again, or the notification prompt covers the app.
 - The app needs a login for everything. Deep links lead to the welcome screen when logged out.
+- It has two logins, chosen by the A/B test `android_weblogin`: inside the app, or in the browser. `App.reset`
+  forces the one inside the app with `config.set_app_flag`. That needs root, so an emulator without the Play
+  Store. Elsewhere, `open_login_choices` closes the browser and clears the data until it gets the right one.
+- `FF_neon_app_login_form` in the web login's address is not a switch: it is always sent.
+- When a test cannot find an element, check which app is in front before blaming the locator or timing.
 - It ignores some taps made just after a screen or dialog opens, or while a list scrolls. Use `tap_until`
   for those. Only use it for taps that open or close something: repeating a like or a toggle undoes it.
 - Give a field focus before clearing it or sending the keyboard's search action.

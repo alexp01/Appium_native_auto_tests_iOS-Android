@@ -13,7 +13,10 @@ Setup and run commands: `README.md`. Scenarios and their status: `specs/scenario
 - Login, search, player controls and profile are automated, except PROFILE-05 (see `specs/`).
 - The app cannot be used without an account. The test account's password is in the macOS Keychain under
   `dailymotion-test`. See `README.md` for how to pass it to the tests.
+- The app has two logins, chosen by the A/B test `android_weblogin`: inside the app, or in Chrome. The tests
+  force the one inside the app (`config.set_app_flag`). This needs an emulator without the Play Store.
 - The login tests clear the app's data, which logs out the device.
+- Jenkins: `Jenkinsfile` calls `ci/run_android.sh`. The script was tested on a Mac, but never in Jenkins yet.
 - iOS has never run. Missing: an iPhone simulator, Appium's `xcuitest` driver, a simulator build.
 
 ## Next steps
@@ -24,7 +27,10 @@ Setup and run commands: `README.md`. Scenarios and their status: `specs/scenario
 
 ## Rules
 
-- Use the `mobile-spec` skill for specs and `mobile-test` for tests.
+- Always use a skill before changing anything in `tests/` or `pages/`: `mobile-test-create` for new tests,
+  `mobile-test-update` for changes and fixes.
+- For specs, use `mobile-spec-create` or `mobile-spec-update`.
+- Rules shared by the skills are in `.claude/references/`. Change them there, not in each skill.
 - Never guess locators. Take them from the real app.
 - One page class per screen in `pages/`, with Android and iOS locators side by side.
 - Name each test after its scenario ID and update its status in `specs/scenarios.md`.

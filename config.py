@@ -25,6 +25,31 @@ def adb(*args):
     return result.stdout.strip()
 
 
+def set_app_flag(package, name, value):
+    """Sets a local A/B test override in the app's own settings. The app must be closed.
+
+    Needs root, which emulators without the Play Store allow. False on other devices.
+    """
+    if adb("shell", "id", "-u") != "0":
+        return False
+    folder = f"/data/data/{package}/shared_prefs"
+    file = f"{folder}/{package}_preferences.xml"
+    entry = f'<boolean name="KEY_{name}_IS_ENABLE" value="{str(value).lower()}" />'
+    owner = adb("shell", "stat", "-c", "%U:%G", f"/data/data/{package}")
+    adb("shell", f"""mkdir -p {folder}
+        [ -f {file} ] || echo '<map></map>' > {file}
+        sed -i -e '/KEY_{name}_IS_ENABLE/d' -e 's#</map>#\\n{entry}\\n</map>#' {file}
+        chown {owner} {folder} {file}; chmod 771 {folder}; chmod 660 {file}; restorecon -R {folder}""")
+    return True
+
+
+def use_root_if_possible():
+    """Must run before the Appium session starts, because it restarts the connection to the device."""
+    if adb("shell", "id", "-u") != "0" and adb("shell", "getprop", "ro.debuggable") == "1":
+        adb("root")
+        adb("wait-for-device")
+
+
 def _build_path(variable):
     value = os.getenv(variable)
     if not value:
@@ -36,6 +61,7 @@ def _build_path(variable):
 
 
 def android_options():
+    use_root_if_possible()
     options = UiAutomator2Options()
     options.new_command_timeout = 120
     # Otherwise the notification prompt covers the app on first launch.

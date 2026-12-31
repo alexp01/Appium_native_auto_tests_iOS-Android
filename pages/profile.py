@@ -56,6 +56,8 @@ class SettingsPage(BasePage):
     ACCOUNT_EMAIL = {"android": (AppiumBy.ID, "android:id/summary")}
     LIST = {"android": by_id("recycler_view")}
     LOG_OUT = {"android": by_id("prefSignOutView")}
+    CONFIRM_QUESTION = {"android": by_text("Are you sure you want to log out?")}
+    CONFIRM = {"android": by_text("Log out")}
     BACK = {"android": by_id("back_arrow")}
 
     def account_email(self):
@@ -68,10 +70,9 @@ class SettingsPage(BasePage):
             self.driver.execute_script("mobile: scrollGesture", {
                 "elementId": self.find(self.LIST).id, "direction": "down", "percent": 1.0})
         # A tap while the list is still scrolling only stops the scroll.
-        self.tap_until(self.LOG_OUT, lambda: not self.is_open_after(3))
-
-    def is_open_after(self, seconds):
-        return not BasePage(self.driver, timeout=seconds).disappears(self.LOG_OUT)
+        dialog = BasePage(self.driver, timeout=3)
+        self.tap_until(self.LOG_OUT, lambda: dialog.is_shown(self.CONFIRM_QUESTION))
+        self.tap_until(self.CONFIRM, lambda: dialog.disappears(self.CONFIRM_QUESTION))
 
     def go_back(self):
         self.tap(self.BACK)

@@ -40,6 +40,13 @@ class BasePage:
         except TimeoutException:
             return False
 
+    def happens(self, condition, timeout):
+        """Waits for the condition. False if it is not met in time."""
+        try:
+            return bool(WebDriverWait(self.driver, timeout).until(condition))
+        except TimeoutException:
+            return False
+
     def shows_now(self, locator):
         """Checks once, without waiting."""
         try:

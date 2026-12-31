@@ -9,13 +9,24 @@ from appium.webdriver.appium_service import AppiumService
 import config
 from pages.app import App
 from pages.home import HomePage
-from pages.login import WelcomePage, log_in
+from pages.login import WelcomePage, log_in, open_login_choices
+from tools.report import build_report
 
 Account = namedtuple("Account", "email password")
 
 
 def pytest_addoption(parser):
     parser.addoption("--platform", choices=["android", "ios"], default="android")
+    parser.addoption("--no-report", action="store_true", help="Do not build the Allure report")
+
+
+def pytest_unconfigure(config):
+    """Builds the report once everything is written. Never changes the result of the run."""
+    if config.getoption("--no-report") or config.getoption("--collect-only"):
+        return
+    page = build_report()
+    if page:
+        print(f"\nAllure report: {page}")
 
 
 @pytest.fixture(scope="session")
@@ -62,13 +73,21 @@ def driver(appium_session):
     return appium_session
 
 
+def is_logged_in(driver):
+    home, welcome = HomePage(driver), WelcomePage(driver)
+    home.wait.until(lambda _: home.shows_now(home.SEARCH) or welcome.shows_now(welcome.GET_STARTED))
+    return home.shows_now(home.SEARCH)
+
+
 @pytest.fixture
-def logged_out(appium_session, platform):
-    """The app closed and logged out. Clears the app's data on the device."""
+def logged_out(driver, platform):
+    """The welcome screen, logged out. Clears the app's data if someone is logged in."""
     if platform == "ios":
         pytest.skip("No iOS build yet")
-    App(appium_session).reset()
-    return appium_session
+    if is_logged_in(driver):
+        App(driver).reset()
+        App(driver).open()
+    return driver
 
 
 @pytest.fixture(scope="session")
@@ -82,11 +101,9 @@ def account():
 @pytest.fixture
 def home(driver, account):
     """The home feed, logged in. Logs in only if the app is logged out."""
-    page, welcome = HomePage(driver), WelcomePage(driver)
-    page.wait.until(lambda _: page.shows_now(page.SEARCH) or welcome.shows_now(welcome.GET_STARTED))
-    if welcome.shows_now(welcome.GET_STARTED):
-        return log_in(driver, *account)
-    return page
+    if is_logged_in(driver):
+        return HomePage(driver)
+    return log_in(open_login_choices(driver), *account)
 
 
 @pytest.hookimpl(wrapper=True)

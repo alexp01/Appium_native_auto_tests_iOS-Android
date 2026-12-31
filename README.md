@@ -2,7 +2,8 @@
 
 Appium + Python (pytest) tests for the Dailymotion phone apps on Android and iOS.
 The scenarios and their status are in `specs/`, starting with `specs/scenarios.md`.
-Claude skills for writing them are in `.claude/skills/`: `mobile-spec` and `mobile-test`.
+Claude skills for them are in `.claude/skills/`: `mobile-spec-create`, `mobile-spec-update`,
+`mobile-test-create` and `mobile-test-update`.
 
 The login tests clear the app's data, so they log out whoever is logged in on the device.
 
@@ -48,7 +49,45 @@ The tests use the app installed on the device. APKs are not in Git: put yours in
 | `IOS_DEVICE` / `IOS_UDID` | Which iPhone (default `iPhone 17`) |
 | `APPIUM_URL` | Use a running Appium server instead of starting one |
 
-A failed test adds a screenshot and the page source to `allure-results/`.
+## Results
+
+Every run builds its own Allure report in `allure-report/<date and time>/`. Open the last one with:
+
+```bash
+open allure-report/latest/index.html
+```
+
+It shows each test with its result and duration. A failed test also has a screenshot and the page source.
+Add `--no-report` to skip the report. Reports are not in Git: delete old ones when you no longer need them.
+To build one again from the last results, run `.venv/bin/python tools/report.py`.
+
+## Jenkins
+
+The `Jenkinsfile` starts an emulator, installs the APK, runs the tests and keeps the Allure report. The work is
+done by `ci/run_android.sh`, which you can also run by hand.
+
+**Set up once**
+
+1. **Test account:** in Manage Jenkins > Credentials, add a "Username with password" with the ID
+   `dailymotion-test`. Do not put the account in the `Jenkinsfile` or in GitHub.
+2. **Machine:** give a Mac or Linux machine the label `android`. It needs Python 3, Node.js, Appium 2 with the
+   `uiautomator2` driver, and the Android SDK, all on the `PATH` of the Jenkins user. Set `ANDROID_HOME` if the SDK
+   is not in its default place. On Linux, the emulator also needs KVM.
+3. **Emulator:** create one called `dailymotion-tests` on that machine, in English and without the Play Store:
+
+   ```bash
+   sdkmanager "system-images;android-34;google_apis;x86_64"      # arm64-v8a on an Apple silicon Mac
+   avdmanager create avd -n dailymotion-tests -d pixel_3a -k "system-images;android-34;google_apis;x86_64"
+   ```
+
+4. **Job:** create a Pipeline job with "Pipeline script from SCM", this GitHub repository, branch `main` and script
+   path `Jenkinsfile`. A private repository needs its own GitHub credential.
+
+**Run:** Build with Parameters, then set `APK` to a path on the machine or an `https` address that needs no login.
+The parameters show up after the first build. `TESTS` limits the run, for example to `login`.
+
+The results are under Test Result, and the Allure report is under Build Artifacts. Download the report to open it,
+because Jenkins blocks scripts in pages it shows itself.
 
 ## iOS
 

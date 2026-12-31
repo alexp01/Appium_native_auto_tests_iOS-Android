@@ -4,13 +4,16 @@ Checked on: Android alpha 3.50.07, 2026-12-31. iOS: not checked.
 
 ## Behaviour seen
 - The app cannot be used without an account. There is no skip button.
-- The welcome screen leads to two choices: Google or email.
+- The app has two versions of its login, chosen by the A/B test `android_weblogin`: inside the app, or a web
+  page in the browser. The choice is kept until the app's data is cleared. These scenarios cover the login
+  inside the app, which the tests force.
+- In the app, the welcome screen leads to two choices: Google or email.
 - Continue stays disabled until the email has a valid format.
 - An unregistered email leads to "Choose a password", which is sign-up. Tests stop there and never submit.
 - A registered email leads to "What's your password?". A wrong password shows an error on that screen.
 - A data privacy screen follows the first login. Tests choose "Continue without accepting".
 - Settings, opened from the profile, shows the account's email and Log out.
-- The app sometimes ignores a tap made just after a screen opens.
+- "Get started" ignored the first quick tap in 8 of 9 tries. "Continue with email" sometimes does too.
 - Home, search, profile and video links open the welcome screen when logged out.
 
 ## Scenarios
@@ -76,6 +79,7 @@ Priority: P1 | Needs account: yes | Status: Automated
 - Then they are still logged in
 
 ## To confirm
+- The web login has no scenarios. Ask the team which version users will keep.
 - Whether ignoring a tap just after a screen opens is a bug: a fast user could notice it.
 - Whether a link opened while logged out continues to its content after login.
 - Google login is left out: it depends on a Google account on the device.

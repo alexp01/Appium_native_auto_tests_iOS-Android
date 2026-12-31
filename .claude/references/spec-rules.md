@@ -1,31 +1,6 @@
----
-name: mobile-spec
-description: Create or update test specs (scenarios) for the Dailymotion mobile apps in specs/. Use it whenever someone asks for a spec, scenario, test case, acceptance criteria or test coverage for a screen or feature (login, search, player, profile...), when app behaviour changes, or before writing a test that has no scenario yet, even if the word "spec" is not used.
----
+# Rules for specs
 
-# Mobile specs
-
-A spec says what the app should do and how we would notice if it did not. It is the contract that
-`mobile-test` turns into code, so it holds behaviour, never locators or code.
-
-## Create
-
-1. Read `specs/scenarios.md` (the index) and any existing file for the feature. Extend rather than duplicate.
-2. Look at the real screen: open it on the emulator, take a screenshot, run
-   `.venv/bin/python tools/list_elements.py`. Try the unhappy paths too.
-3. Write `specs/<feature>.md` from the template and link it in `specs/scenarios.md`.
-4. Run the checklist below.
-
-If a screen cannot be reached, still write the scenario from what the product should do, mark it
-`Blocked` and put what is unverified under "To confirm". An assumption written as a fact becomes a wrong test.
-
-## Update
-
-1. Find out whether the app changed on purpose or has a bug. Do not edit a spec just to make a failing
-   test pass: that hides the bug the test found. If it is unclear, ask.
-2. Edit only the affected scenarios. Keep their IDs, because tests and reports refer to them.
-3. Never reuse or renumber an ID. A dropped scenario gets the status `Removed` and a reason.
-4. Update the matching test with `mobile-test`, or set the status back to `Ready`.
+Shared by the `mobile-spec-create` and `mobile-spec-update` skills.
 
 ## Template
 

@@ -1,5 +1,7 @@
 from selenium.webdriver.support.ui import WebDriverWait
 
+import config
+
 RUNNING_IN_FOREGROUND = 4
 
 
@@ -21,6 +23,9 @@ class App:
         self.driver.terminate_app(self.id)
         self.driver.activate_app(self.id)
 
+    def close(self):
+        self.driver.terminate_app(self.id)
+
     def open(self):
         self.driver.activate_app(self.id)
 
@@ -28,7 +33,11 @@ class App:
         self.driver.execute_script("mobile: deepLink", {"url": url, "package": self.id})
 
     def reset(self):
-        """Back to a fresh install: closed, logged out, with permissions granted."""
+        """Back to a fresh install: closed, logged out, with permissions granted.
+
+        Also asks for the login inside the app: otherwise the app may pick its web login.
+        """
         self.driver.execute_script("mobile: clearApp", {"appId": self.id})
         self.driver.execute_script("mobile: changePermissions",
                                    {"action": "grant", "appPackage": self.id, "permissions": "all"})
+        config.set_app_flag(self.id, "android_weblogin", False)

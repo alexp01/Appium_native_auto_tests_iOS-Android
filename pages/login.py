@@ -1,6 +1,7 @@
 """Screens shown before the home feed. iOS locators are added when there is an iOS build."""
 from selenium.webdriver.support.ui import WebDriverWait
 
+from pages.app import App
 from pages.base_page import BasePage, by_id, by_text
 from pages.home import HomePage
 
@@ -12,8 +13,20 @@ class WelcomePage(BasePage):
         return self.is_shown(self.GET_STARTED)
 
     def get_started(self):
-        self.tap_until(self.GET_STARTED, LoginChoicesPage(self.driver, timeout=4).offers_email)
-        return LoginChoicesPage(self.driver)
+        """Opens the login choices. False if this install got the web login, which opens in a browser.
+
+        The app picks its login with the A/B test android_weblogin and keeps it until its data is cleared.
+        App.reset() forces the one inside the app where the device allows it.
+        """
+        choices = LoginChoicesPage(self.driver)
+        app = self.driver.capabilities["appPackage"]
+        self.tap_until(self.GET_STARTED, lambda: self.happens(
+            lambda d: choices.shows_now(choices.EMAIL) or d.current_package != app, timeout=4))
+        opened = self.driver.current_package
+        if opened == app:
+            return choices
+        self.driver.terminate_app(opened)  # close the browser so that it cannot cover the next test
+        return False
 
 
 class LoginChoicesPage(BasePage):
@@ -27,7 +40,8 @@ class LoginChoicesPage(BasePage):
         return self.is_shown(self.EMAIL)
 
     def continue_with_email(self):
-        self.tap(self.EMAIL)
+        page = EmailPage(self.driver, timeout=4)
+        self.tap_until(self.EMAIL, lambda: page.is_shown(page.FIELD))
         return EmailPage(self.driver)
 
 
@@ -106,10 +120,21 @@ class NewPasswordPage(BasePage):
         return self.becomes_enabled(self.CONTINUE, enabled=False)
 
 
-def log_in(driver, email, password):
-    """From the welcome screen to the home feed, declining optional trackers."""
-    email_page = WelcomePage(driver).get_started().continue_with_email()
-    email_page.submit_registered(email).submit(password)
+def open_login_choices(driver, tries=8):
+    """From the welcome screen to the in-app login. Clears the app's data while it offers the web login."""
+    for _ in range(tries):
+        choices = WelcomePage(driver).get_started()
+        if choices:
+            return choices
+        App(driver).reset()
+        App(driver).open()
+    raise AssertionError(f"The app offered its web login {tries} times in a row. These tests need the in-app one.")
+
+
+def log_in(choices, email, password):
+    """From the login choices to the home feed, declining optional trackers."""
+    driver = choices.driver
+    choices.continue_with_email().submit_registered(email).submit(password)
     home, consent = HomePage(driver), ConsentPage(driver)
     WebDriverWait(driver, 45).until(lambda _: home.shows_now(home.SEARCH) or consent.shows_now(consent.DECLINE))
     if consent.shows_now(consent.DECLINE):
