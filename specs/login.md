@@ -1,0 +1,81 @@
+# Login
+
+Checked on: Android alpha 3.50.07, 2026-12-31. iOS: not checked.
+
+## Behaviour seen
+- The app cannot be used without an account. There is no skip button.
+- The welcome screen leads to two choices: Google or email.
+- Continue stays disabled until the email has a valid format.
+- An unregistered email leads to "Choose a password", which is sign-up. Tests stop there and never submit.
+- A registered email leads to "What's your password?". A wrong password shows an error on that screen.
+- A data privacy screen follows the first login. Tests choose "Continue without accepting".
+- Settings, opened from the profile, shows the account's email and Log out.
+- The app sometimes ignores a tap made just after a screen opens.
+- Home, search, profile and video links open the welcome screen when logged out.
+
+## Scenarios
+
+### LOGIN-01: Log in with a valid account
+Priority: P1 | Needs account: yes | Status: Automated
+- Given the user is logged out
+- When they log in with a valid test account
+- Then the home feed opens and settings shows that account's email
+
+### LOGIN-02: Log in with a wrong password
+Priority: P1 | Needs account: yes | Status: Automated
+- Given the user has entered the email of a test account
+- When they submit a wrong password
+- Then an error shows and they stay logged out
+
+### LOGIN-03: Log out
+Priority: P1 | Needs account: yes | Status: Automated
+- Given the user is logged in
+- When they log out
+- Then the welcome screen shows, and still shows after an app restart
+
+### LOGIN-04: See the login choices
+Priority: P1 | Needs account: no | Status: Automated
+- Given the user is logged out and on the welcome screen
+- When they choose to get started
+- Then they can continue with Google or with email
+
+### LOGIN-05: Email with an invalid format
+Priority: P2 | Needs account: no | Status: Automated
+- Given a valid email is entered and Continue is enabled
+- When the user changes it to an email with an invalid format
+- Then Continue becomes disabled
+
+### LOGIN-06: Go back from the email screen
+Priority: P3 | Needs account: no | Status: Automated
+- Given the user is on the email screen
+- When they go back
+- Then the login choices show again
+
+### LOGIN-07: Continue with an unregistered email
+Priority: P1 | Needs account: no | Status: Automated
+- Given the user is on the email screen
+- When they continue with an email that has no account
+- Then they are asked to choose a password for a new account
+
+### LOGIN-08: New password that is too weak
+Priority: P2 | Needs account: no | Status: Automated
+- Given a password that meets all the rules is entered on the sign-up screen, and Continue is enabled
+- When the user changes it to a weak one
+- Then Continue becomes disabled
+
+### LOGIN-09: Open a link while logged out
+Priority: P1 | Needs account: no | Status: Automated
+- Given the user is logged out
+- When they open a search, profile or video link
+- Then the welcome screen shows
+
+### LOGIN-10: Stay logged in
+Priority: P1 | Needs account: yes | Status: Automated
+- Given the user is logged in
+- When they close and reopen the app
+- Then they are still logged in
+
+## To confirm
+- Whether ignoring a tap just after a screen opens is a bug: a fast user could notice it.
+- Whether a link opened while logged out continues to its content after login.
+- Google login is left out: it depends on a Google account on the device.
